@@ -127,7 +127,6 @@ struct flash_sf32lb_mpi_qspi_nor_data {
 	uint8_t psclr;
 	bool invert_rx_clk;
 	uint8_t qer;
-	uint8_t addr_len;
 	uint8_t cmd_read;
 	uint32_t ccrx_read;
 	uint8_t cmd_pp;
@@ -564,11 +563,6 @@ static __ramfunc int flash_sf32lb_mpi_qspi_nor_init(const struct device *dev)
 		}
 	}
 
-	if (data->addr_len == 4U) {
-		/* enable 4-byte address mode */
-		qspi_nor_cinstr(dev, SPI_NOR_CMD_4BA);
-	}
-
 	/* configure AHB read command */
 	sys_write32(data->ccrx_read, data->mpi + MPI_HRCCR);
 
@@ -627,7 +621,6 @@ static __ramfunc int flash_sf32lb_mpi_qspi_nor_init(const struct device *dev)
 		.psclr = DT_INST_PROP(n, sifli_psclr),                                             \
 		.invert_rx_clk = DT_INST_PROP(n, sifli_invert_rx_clk),                             \
 		.qer = QSPI_QER(n),                                                                \
-		.addr_len = QSPI_NEEDS_4B_ADDR(n) ? 4U : 3U,                                       \
 		.cmd_read = QSPI_NEEDS_4B_ADDR(n) ? (QSPI_IS_QUAD(n) ? SPI_NOR_CMD_4READ_4B        \
 								     : SPI_NOR_CMD_READ_FAST_4B)   \
 						  : (QSPI_IS_QUAD(n) ? SPI_NOR_CMD_4READ           \
